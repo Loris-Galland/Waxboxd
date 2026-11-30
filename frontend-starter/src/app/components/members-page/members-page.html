@@ -1,0 +1,42 @@
+<section>
+  <div class="masthead">
+    <p class="kicker">La salle</p>
+    <h1>Membres</h1>
+    <p>Trouve quelqu'un par son nom et va voir ce que cette personne écoute.</p>
+  </div>
+
+  <label class="search">Nom<input type="search" [formControl]="search" maxlength="50" placeholder="Ex. nina" /></label>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p aria-live="polite">Chargement…</p>
+  } @else {
+    <ul class="members">
+      @for (member of members(); track member.id) {
+        <li>
+          <a [routerLink]="['/users', member.id]">
+            <app-avatar [userId]="member.id" [name]="member.name" [hasAvatar]="member.hasAvatar" />
+            <b>{{ member.name }}</b>
+            @if (member.mine) {
+              <small>C'est toi</small>
+            }
+          </a>
+        </li>
+      } @empty {
+        <li class="empty">Personne ne correspond à ce nom.</li>
+      }
+    </ul>
+  }
+
+  <mat-paginator
+    [length]="total()"
+    [pageSize]="perPage"
+    [pageIndex]="page() - 1"
+    [hidePageSize]="true"
+    (page)="onPage($event)"
+    aria-label="Pagination des membres"
+  />
+</section>

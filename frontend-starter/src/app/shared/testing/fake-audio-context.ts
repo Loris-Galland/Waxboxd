@@ -62,7 +62,7 @@ export class FakeAnalyser extends FakeNode {
 export class FakeAudioContext {
   state: 'suspended' | 'running' | 'closed' = 'suspended';
   readonly currentTime = 0;
-  readonly sampleRate = 8000;
+  readonly sampleRate: number = 8000;
   readonly destination = { kind: 'destination' };
   readonly analysers: FakeAnalyser[] = [];
   readonly nodes: FakeNode[] = [];
@@ -102,5 +102,28 @@ export class FakeAudioContext {
     const node = new FakeNode(kind);
     this.nodes.push(node);
     return node;
+  }
+}
+
+/** OfflineAudioContext for the export tests: "decodes" to a short buffer and "renders" it unchanged. */
+export class FakeOfflineContext extends FakeAudioContext {
+  readonly sources: (FakeNode & { buffer: object | null; start: ReturnType<typeof vi.fn>; playbackRate: { value: number } })[] = [];
+
+  constructor(
+    readonly channels: number,
+    readonly length: number,
+    override readonly sampleRate: number,
+  ) {
+    super();
+  }
+
+  decodeAudioData = vi.fn(async () => this.createBuffer(2, 4, 8000));
+  startRendering = vi.fn(async () => this.createBuffer(this.channels, this.length, this.sampleRate));
+
+  createBufferSource() {
+    const source = Object.assign(new FakeNode('buffer-source'), { start: vi.fn(), playbackRate: { value: 1 } });
+    this.nodes.push(source);
+    this.sources.push(source);
+    return source;
   }
 }

@@ -52,6 +52,19 @@ describe('AudioEngineService', () => {
     bands.slice(0, -1).forEach((band, i) => expect(targets(band)).toContain(bands[i + 1]));
   });
 
+  it('place le boost de basses entre la reverb et le pan, réglé par le knob', () => {
+    engine.attach(audio);
+    const [panner] = context.all('panner');
+    const bass = context.all('biquad').find((b) => targets(b).includes(panner))!;
+
+    expect(bass.type).toBe('lowshelf');
+    expect(bass.frequency.value).toBe(100);
+    expect(bass.gain.value).toBe(0);
+
+    engine.update(settings({ bass: 9 }));
+    expect(bass.gain.value).toBe(9);
+  });
+
   it('termine la chaîne par pan, volume, enceintes, vu-mètres et spectre', () => {
     engine.attach(audio);
     const [panner] = context.all('panner');

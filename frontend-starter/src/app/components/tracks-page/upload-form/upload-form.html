@@ -1,0 +1,57 @@
+<details class="card import">
+  <summary>Importer une musique</summary>
+  <div class="import-fields">
+    <label>Titre<input [formControl]="title" placeholder="Lu dans le fichier si vide" /></label>
+    <label>
+      Fichier audio
+      <input #fileInput type="file" [accept]="acceptedTypes" (change)="choose($event)" [disabled]="uploading()" />
+      <small class="hint">MP3, WAV, OGG ou M4A, 25 Mo maximum.</small>
+    </label>
+    <label>
+      Image de couverture (facultatif)
+      <input #coverInput type="file" [accept]="imageTypes" (change)="chooseCover($event)" [disabled]="uploading()" />
+      <small class="hint">JPEG, PNG ou WebP, 2 Mo maximum, avec les droits.</small>
+    </label>
+  </div>
+  <div class="review-fields">
+    <div>
+      <span class="field-name">Ta note (facultatif)</span>
+      <app-stars [value]="newRating()" [editable]="true" [busy]="uploading()" (rate)="newRating.set($event)" />
+    </div>
+    <label>
+      Ton commentaire (facultatif)
+      <textarea [formControl]="newComment" rows="2" maxlength="500" placeholder="Ce que tu en penses"></textarea>
+    </label>
+  </div>
+  <label class="auto-cover">
+    <input type="checkbox" [formControl]="autoCover" />
+    Si le fichier n'a pas de pochette, la chercher en ligne (l'artiste et le titre sont envoyés à MusicBrainz)
+  </label>
+  @if (coverError()) {
+    <p class="error" role="alert">{{ coverError() }}</p>
+  }
+  <button type="button" (click)="upload()" [disabled]="!file() || !!fileError() || !!coverError() || uploading()">
+    {{ uploading() ? 'Envoi en cours…' : 'Envoyer' }}
+  </button>
+  @if (uploading()) {
+    <div class="upload-progress">
+      <progress max="100" [value]="progress()" aria-label="Progression de l'envoi"></progress>
+      <p class="status" aria-live="polite">
+        @if (progress() < 100) {
+          Envoi de « {{ file()?.name }} » : {{ progress() }} %
+        } @else {
+          Fichier reçu, enregistrement en cours…
+        }
+      </p>
+    </div>
+  }
+  @if (fileError()) {
+    <p class="error" role="alert">{{ fileError() }}</p>
+  }
+  @if (uploadError()) {
+    <p class="error" role="alert">{{ uploadError() }}</p>
+  }
+  @if (status() === 'success') {
+    <p class="success" role="status">{{ uploadSuccess() }}</p>
+  }
+</details>

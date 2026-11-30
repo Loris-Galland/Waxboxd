@@ -1,14 +1,36 @@
-:host { display: block; max-width: 700px; margin: 0 auto; }
-.card > button { margin-bottom: 0.5rem; }
-/* Infos du membre sur un bloc jaune tramé, comme une carte d'adhérent. */
-.member {
-  margin: 1.2rem 0;
-  padding: 1rem 1.2rem;
-  line-height: 1.6;
-  background: radial-gradient(circle, #11111122 1.2px, transparent 1.7px) 0 0 / 10px 10px, var(--yellow);
-  border: var(--line);
-  border-radius: var(--radius);
-}
-.member b { font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; }
-form { justify-items: start; }
-form label { justify-self: stretch; }
+:host { display: block; }
+
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem; }
+.who { flex: 1 1 240px; min-width: 0; }
+.who h1 { overflow-wrap: anywhere; }
+.head .bio { color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.head .since { font-size: 0.85rem; }
+.stats { display: flex; flex-wrap: wrap; gap: 1.4rem; margin: 0; }
+.stats div { display: flex; flex-direction: column-reverse; align-items: center; }
+.stats dt { color: var(--muted); font-size: 0.78rem; }
+.stats dd { margin: 0; font-family: var(--font-title); font-size: 1.8rem; }
+
+.edit { max-width: 520px; margin-bottom: 1rem; }
+.row.start { justify-content: flex-start; }
+.section { margin: 2.2rem 0 0.9rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--line-color); }
+
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.shelf.top { grid-template-columns: repeat(auto-fill, minmax(150px, 220px)); }
+.shelf li { min-width: 0; }
+.shelf a { display: block; text-decoration: none; }
+.shelf b { display: block; margin-top: 0.5rem; overflow-wrap: anywhere; }
+.shelf small { color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.3rem; }
+
+.top-review { margin-top: 0.3rem; }
+.top-review p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+
+.diary { margin: 0; padding: 0; list-style: none; }
+.diary li { display: grid; grid-template-columns: 3.2rem 2.8rem minmax(0, 1fr) auto; align-items: center; gap: 0.8rem; padding: 0.45rem 0; border-bottom: 1px solid var(--line-color); }
+.diary time { color: var(--muted); font-size: 0.85rem; }
+.diary a { overflow-wrap: anywhere; text-decoration: none; }
+.review { min-width: 0; }
+.review p { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+.unrated { color: var(--muted); }
+
+.shelf .empty, .diary .empty { display: block; grid-column: 1 / -1; color: var(--muted); font-family: var(--font-serif); font-style: italic; border: 0; }

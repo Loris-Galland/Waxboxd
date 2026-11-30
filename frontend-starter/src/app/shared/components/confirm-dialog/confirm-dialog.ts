@@ -24,8 +24,8 @@ export interface ConfirmDialogData {
     </mat-dialog-actions>
   `,
   styles: `
-    .secondary { background: var(--white); }
-    .danger { background: var(--magenta); }
+    .secondary { color: var(--text); background: var(--surface); }
+    .danger { background: var(--orange); }
     mat-dialog-actions { gap: 0.6rem; padding: 0 1.5rem 1.4rem; }
   `,
 })

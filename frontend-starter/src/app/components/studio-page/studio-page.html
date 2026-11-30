@@ -1,8 +1,9 @@
-<section class="studio-page">
-  <a class="back" routerLink="/tracks">← Bibliothèque</a>
+<!-- appMoodMotion: the page moves with the music (data-mood + --pulse, see studio-page.css). -->
+<section class="studio-page" appMoodMotion #motion="moodMotion">
+  <a class="back" [routerLink]="track() ? ['/tracks', track()!.id] : ['/discover']">← Retour à la musique</a>
 
   @if (loading()) {
-    <p aria-live="polite">Chargement de la piste…</p>
+    <p aria-live="polite">Chargement de la musique…</p>
   } @else if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
   } @else if (track(); as track) {
@@ -13,9 +14,14 @@
           <p class="artist">{{ track.artist }}</p>
         }
       </div>
-      @if (playing()) {
-        <span class="on-air" aria-hidden="true">ON AIR</span>
-      }
+      <div class="badges">
+        @if (playing()) {
+          <span class="on-air" aria-hidden="true">En écoute</span>
+        }
+        @if (motion.mood() !== 'idle') {
+          <span class="mood-badge" [attr.data-mood]="motion.mood()">Ambiance : {{ moodLabels[motion.mood()] }}</span>
+        }
+      </div>
     </div>
 
     <section class="transport" aria-label="Lecture">
@@ -36,7 +42,43 @@
           {{ playing() ? '❚❚' : '▶' }}
         </button>
         <span class="time">{{ formatTime(currentTime()) }} / {{ formatTime(duration()) }}</span>
+        <!-- Downloading is reserved to the owner of the track. -->
+        @if (track.mine !== false) {
+          <button
+            type="button"
+            class="export"
+            (click)="exportWithEffects()"
+            [disabled]="exportState() === 'rendering'"
+            title="Télécharge la musique en WAV avec l'égaliseur, les pédales, les basses, le pan et le volume"
+          >
+            {{ exportState() === 'rendering' ? 'Rendu en cours…' : 'Exporter avec les effets' }}
+          </button>
+        }
       </div>
+      @if (exportState() === 'done') {
+        <p class="export-status" role="status">Export terminé : « {{ exportName() }} » est dans tes téléchargements.</p>
+      } @else if (exportState() === 'error') {
+        <p class="export-status error" role="alert">L'export a échoué, réessaie dans un instant.</p>
+      }
+      @if (track.mine !== false) {
+        <form class="save-version" (submit)="$event.preventDefault(); saveVersion(versionName.value)">
+          <label>
+            Nom de la nouvelle version
+            <input #versionName maxlength="200" [placeholder]="proposedTitle()" />
+          </label>
+          <button type="submit" [disabled]="saveState() === 'saving'">
+            {{ saveState() === 'saving' ? 'Enregistrement…' : 'Enregistrer dans mes musiques' }}
+          </button>
+        </form>
+        @if (saved(); as version) {
+          <p class="export-status" role="status">
+            « {{ version.title }} » est dans tes musiques, en privé.
+            <a [routerLink]="['/tracks', version.id]">La noter et la publier</a>
+          </p>
+        } @else if (saveState() === 'error') {
+          <p class="export-status error" role="alert">{{ saveError() }}</p>
+        }
+      }
       <audio
         #player
         [src]="audioUrl()"
@@ -62,8 +104,23 @@
           <div class="knobs">
             <app-knob formControlName="volume" label="Volume" [defaultValue]="0.8" [format]="formatPercent" />
             <app-knob formControlName="pan" label="Pan" [min]="-1" [max]="1" [defaultValue]="0" [format]="formatPan" />
+            <app-knob formControlName="speed" label="Vitesse" [min]="0.5" [max]="1.5" [step]="0.01" [defaultValue]="1" [format]="formatSpeed" />
+            <app-knob
+              class="bass-knob"
+              formControlName="bass"
+              label="Basses"
+              [max]="bassMax"
+              [step]="0.5"
+              [defaultValue]="0"
+              [format]="formatDb"
+            />
           </div>
         </div>
+      </section>
+
+      <section class="panel visuals" aria-label="Oscilloscope">
+        <h2>Oscilloscope</h2>
+        <app-oscilloscope />
       </section>
 
       <section class="panel" aria-labelledby="eq-title">

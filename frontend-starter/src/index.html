@@ -2,18 +2,27 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <title>Guitar Practice Cloud</title>
+    <title>Waxboxd</title>
     <!-- Required for nested routes like /studio/:id: scripts and models are resolved from the root. -->
     <base href="/" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#ffe600" />
+    <meta name="theme-color" content="#1f1e1c" />
+    <!-- Applies the saved theme before the CSS and Angular load: no white flash in dark mode.
+         Same rule as ThemeService (saved choice, otherwise dark). -->
+    <script>
+      try {
+        var saved = localStorage.getItem('gpc_theme');
+        var dark = saved !== 'light';
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      } catch (e) {}
+    </script>
     <!-- preconnect: the browser opens the connection to Google Fonts before reading the CSS. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- display=swap: text is shown right away with the system font, then swapped. -->
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Rubik:wght@400;500;700;800&family=Sedgwick+Ave+Display&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Playfair+Display:ital,wght@0,700;1,400&display=swap"
     />
   </head>
   <body>

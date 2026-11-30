@@ -4,7 +4,7 @@ import { MatPaginatorIntl } from '@angular/material/paginator';
 /** French labels for every mat-paginator of the app. */
 @Injectable()
 export class FrenchPaginatorIntl extends MatPaginatorIntl {
-  override itemsPerPageLabel = 'Pistes par page';
+  override itemsPerPageLabel = 'Musiques par page';
   override nextPageLabel = 'Page suivante';
   override previousPageLabel = 'Page précédente';
   override firstPageLabel = 'Première page';

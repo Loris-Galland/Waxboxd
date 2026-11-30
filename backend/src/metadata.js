@@ -11,10 +11,12 @@ import { parseFile } from "music-metadata";
 
 // Même limite que pour une couverture envoyée à la main.
 export const MAX_COVER_SIZE = 2 * 1024 * 1024;
+// Les images intégrées aux fichiers audio sont souvent bien plus grandes qu'une image envoyée à la main.
+export const MAX_EMBEDDED_COVER_SIZE = 10 * 1024 * 1024;
 const EXTENSIONS = { "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp" };
 
 // MusicBrainz demande un User-Agent qui identifie l'application et au plus 1 requête par seconde.
-const USER_AGENT = "GuitarPracticeCloud/1.0 (projet etudiant M1 MIAGE)";
+const USER_AGENT = "Waxboxd/1.0 (projet etudiant M1 MIAGE)";
 const MUSICBRAINZ = "https://musicbrainz.org/ws/2/recording";
 const COVER_ART_ARCHIVE = "https://coverartarchive.org/release";
 
@@ -77,9 +79,9 @@ export async function readTags(filePath) {
  * mêmes règles qu'une couverture envoyée à la main : 2 Mo, JPEG/PNG/WebP vérifié
  * par signature. Renvoie { coverName, coverType } ou null si l'image est refusée.
  */
-export async function saveCoverBuffer(buffer, uploadsDir) {
+export async function saveCoverBuffer(buffer, uploadsDir, maxSize = MAX_COVER_SIZE) {
   const type = detectImageType(buffer);
-  if (!type || buffer.length > MAX_COVER_SIZE) {
+  if (!type || buffer.length > maxSize) {
     console.warn(`[metadata] Image refusée (type ${type ?? "inconnu"}, ${buffer.length} octets)`);
     return null;
   }
@@ -147,4 +149,14 @@ export async function lookupCover(artist, title, { fetchImpl = fetch, minScore =
   }
   console.log("[metadata] Aucune pochette trouvée");
   return null;
+}
+
+/**
+ * Multer lit le nom des fichiers envoyés en latin1 alors que les navigateurs l'envoient
+ * en UTF-8 (« Inès » devenait « InÃ¨s »). Un nom qui n'est pas de l'UTF-8 est gardé tel quel.
+ */
+export function fixFileName(name) {
+  if (/[^\u0000-\u00ff]/.test(name)) return name;
+  const decoded = Buffer.from(name, "latin1").toString("utf8");
+  return decoded.includes("\ufffd") ? name : decoded;
 }

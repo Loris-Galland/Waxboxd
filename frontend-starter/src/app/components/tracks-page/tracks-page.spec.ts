@@ -100,36 +100,16 @@ describe('TracksPageComponent', () => {
     expect(component.tracks().map((t) => t.id)).toEqual(['t2']);
   });
 
-  it("l'upload passe par uploading avec un pourcentage, puis success et recharge la liste", async () => {
-    component.file.set(new File(['abc'], 'riff.mp3', { type: 'audio/mpeg' }));
-    component.upload();
-    expect(component.uploadStatus()).toBe('uploading');
-    expect(component.title.disabled).toBe(true);
-
-    const req = http.expectOne((r) => r.method === 'POST' && r.url === '/api/tracks');
-    req.event({ type: HttpEventType.UploadProgress, loaded: 30, total: 120 });
-    expect(component.progress()).toBe(25);
-
-    req.flush(track('t3', 'riff.mp3'));
-    flushList([track('t3', 'riff.mp3'), track('t1', 'Blues en La')]);
+  it('une pochette remplacée est téléchargée de nouveau', async () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:pochette');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
+    const covered = { ...component.tracks()[0], hasCover: true, coverVersion: 1 };
+    component.tracks.set([covered]);
     await fixture.whenStable();
-
-    expect(component.uploadStatus()).toBe('success');
-    expect(component.title.enabled).toBe(true);
-  });
-
-  it("l'upload en échec passe en error et affiche le message du serveur", async () => {
-    component.file.set(new File(['abc'], 'riff.mp3', { type: 'audio/mpeg' }));
-    component.upload();
-
-    http
-      .expectOne((r) => r.method === 'POST' && r.url === '/api/tracks')
-      .flush({ message: 'Format audio non accepté' }, { status: 400, statusText: 'Bad Request' });
+    http.expectOne('/api/tracks/t1/cover').flush(new Blob(['a']));
+    component.tracks.set([{ ...covered, coverVersion: 2 }]);
     await fixture.whenStable();
-
-    expect(component.uploadStatus()).toBe('error');
-    expect(component.uploading()).toBe(false);
-    expect(fixture.nativeElement.textContent).toContain('Format audio non accepté');
+    http.expectOne('/api/tracks/t1/cover').flush(new Blob(['b']));
   });
 
   it("recherche de pochette : préremplit le formulaire, met à jour la card et charge l'image", async () => {
@@ -144,14 +124,16 @@ describe('TracksPageComponent', () => {
     component.searchCover(first);
     const req = http.expectOne('/api/tracks/t1/cover/lookup');
     expect(req.request.method).toBe('POST');
-    req.flush({ ...first, hasCover: true, coverSource: 'web' });
+    req.flush({ ...first, hasCover: true, coverSource: 'web', coverVersion: 1 });
+    await fixture.whenStable();
 
     // The new cover is then downloaded as a Blob, like the audio.
     http.expectOne('/api/tracks/t1/cover').flush(new Blob(['img'], { type: 'image/jpeg' }));
     await fixture.whenStable();
 
     expect(component.tracks()[0].coverSource).toBe('web');
-    expect(component.covers()['t1']).toBe('blob:pochette');
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('app-sleeve img')?.getAttribute('src')).toBe('blob:pochette');
     expect(component.lookupId()).toBeNull();
     expect(snackBar.open.mock.calls[0][0]).toContain('Pochette trouvée');
   });

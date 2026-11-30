@@ -33,11 +33,11 @@ import { ControlScale, fromRatio, keyValue, toRatio } from '../../utils/scale';
   `,
   styles: `
     :host { display: inline-grid; justify-items: center; gap: 0.3rem; user-select: none; }
-    .slot { position: relative; width: 10px; height: var(--fader-height, 150px); background: var(--ink); border-radius: 5px; cursor: pointer; touch-action: none; }
+    .slot { position: relative; width: 10px; height: var(--fader-height, 150px); background: var(--ink); border-radius: 5px; box-shadow: 0 0 0 1px var(--muted); cursor: pointer; touch-action: none; }
     /* Trait du 0 dB au milieu. */
     .slot::before { content: ''; position: absolute; left: -6px; right: -6px; top: 50%; border-top: 2px dashed var(--muted); }
-    .slot:focus-visible { outline: 3px solid var(--magenta); outline-offset: 6px; }
-    .cap { position: absolute; left: 50%; width: 30px; height: 16px; margin: 0 0 -8px -15px; background: var(--magenta); border: var(--line); border-radius: 3px; pointer-events: none; }
+    .slot:focus-visible { outline: 3px solid var(--orange); outline-offset: 6px; }
+    .cap { position: absolute; left: 50%; width: 30px; height: 16px; margin: 0 0 -8px -15px; background: var(--orange); border: var(--line); border-radius: 3px; pointer-events: none; }
     small { font-weight: 800; font-size: 0.72rem; }
     output { font: 700 0.7rem ui-monospace, Consolas, monospace; color: var(--muted); }
     /* Sur mobile les 10 valeurs se chevauchent : la position du curseur suffit, aria-valuetext reste lu. */

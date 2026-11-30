@@ -1,15 +1,159 @@
-<section class="card">
-  <p class="eyebrow">CARTE DE MEMBRE</p>
-  <h1>Mon profil</h1>
-  <button type="button" (click)="load()">Charger mon profil</button>
-  @if (auth.currentUser(); as user) {
-    <p class="member">
-      <b>{{ user.name }}</b><br />{{ user.email }}<br />
-      Membre depuis {{ user.createdAt.slice(0, 10) }}
-    </p>
-    <form [formGroup]="form" (ngSubmit)="save()">
-      <label>Nouveau nom<input formControlName="name" /></label>
-      <button type="submit">Enregistrer</button>
-    </form>
+<section>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (profile(); as p) {
+    <div class="masthead head">
+      <app-avatar [userId]="p.id" [name]="p.name" [hasAvatar]="p.hasAvatar ?? false" [version]="avatarVersion()" />
+      <div class="who">
+        <p class="kicker">{{ p.mine ? 'Mon profil' : 'Profil' }}</p>
+        <h1>{{ p.name }}</h1>
+        @if (p.bio) {
+          <p class="bio">{{ p.bio }}</p>
+        }
+        <p class="since">Au club depuis le {{ p.createdAt | date: 'dd/MM/yyyy' }}</p>
+      </div>
+      <dl class="stats">
+        <div><dt>Musiques publiques</dt><dd>{{ p.stats.tracks }}</dd></div>
+        <div><dt>Notes données</dt><dd>{{ p.stats.ratings }}</dd></div>
+        <div><dt>Commentaires</dt><dd>{{ p.stats.comments }}</dd></div>
+        <div><dt>Amis</dt><dd>{{ p.stats.friends }}</dd></div>
+      </dl>
+    </div>
+
+    @if (p.restricted) {
+      <p class="status">Ce profil est réservé aux amis de {{ p.name }}.</p>
+    }
+
+    @if (p.mine) {
+      @if (editing()) {
+        <form class="card edit" [formGroup]="form" (ngSubmit)="save()">
+          <label>Nom<input formControlName="name" /></label>
+          <label>Présentation<textarea formControlName="bio" rows="3" maxlength="300" placeholder="Tes goûts, ton instrument, ton disque de chevet"></textarea></label>
+          <label>
+            Qui peut voir mon profil
+            <select formControlName="visibility">
+              <option value="public">Tous les inscrits</option>
+              <option value="friends">Mes amis seulement</option>
+            </select>
+          </label>
+          <label>
+            {{ uploadingAvatar() ? 'Envoi de la photo…' : 'Photo de profil' }}
+            <input type="file" [accept]="imageTypes" [disabled]="uploadingAvatar()" (change)="changeAvatar($event)" />
+            <small class="hint">JPEG, PNG ou WebP. Tu la recadres avant de l'enregistrer.</small>
+          </label>
+          @if (toCrop(); as picture) {
+            <app-image-cropper [file]="picture" (cropped)="uploadAvatar($event)" (cancelled)="toCrop.set(null)" />
+          }
+          <div class="row start">
+            <button type="submit" [disabled]="form.invalid || saving()">{{ saving() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+            <button type="button" class="ghost" (click)="editing.set(false)">Annuler</button>
+          </div>
+        </form>
+      } @else {
+        <button type="button" class="ghost" (click)="edit()">Modifier mon profil</button>
+      }
+    }
+
+    @if (!p.restricted) {
+    <h2 class="section">Les 4 disques à la une</h2>
+    <ul class="shelf top">
+      @for (track of p.top; track track.id) {
+        <li>
+          <div class="art">
+            <a [routerLink]="['/tracks', track.id]" [attr.aria-label]="'Voir ' + track.title"><app-sleeve [track]="track" /></a>
+            <app-cover-play [track]="track" />
+          </div>
+          <a [routerLink]="['/tracks', track.id]"><b>{{ track.title }}</b></a>
+          <small>{{ track.artist || track.ownerName }}</small>
+          @if (track.review; as review) {
+            <div class="top-review">
+              @if (review.value) {
+                <app-stars [value]="review.value" />
+              }
+              @for (text of review.comments; track $index) {
+                <p>« {{ text }} »</p>
+              }
+            </div>
+          }
+        </li>
+      } @empty {
+        <li class="empty">
+          {{ p.mine ? 'Mets un cœur sur des musiques, puis choisis-en 4 dans tes favoris ci-dessous.' : 'Rien à la une.' }}
+        </li>
+      }
+    </ul>
+
+    <h2 class="section">Dernières notes et avis</h2>
+    <ol class="diary">
+      @for (entry of p.recent; track entry.track.id) {
+        <li>
+          <time>{{ entry.date | date: 'dd/MM' }}</time>
+          <app-sleeve [track]="entry.track" />
+          <div class="review">
+            <a [routerLink]="['/tracks', entry.track.id]">{{ entry.track.title }}</a>
+            @for (text of entry.review.comments; track $index) {
+              <p>« {{ text }} »</p>
+            }
+          </div>
+          @if (entry.review.value) {
+            <app-stars [value]="entry.review.value" />
+          } @else {
+            <small class="unrated">Sans note</small>
+          }
+        </li>
+      } @empty {
+        <li class="empty">Pas encore de note ni de commentaire.</li>
+      }
+    </ol>
+
+    <h2 class="section">Favoris</h2>
+    <ul class="shelf">
+      @for (track of p.favorites; track track.id) {
+        <li>
+          <div class="art">
+            <a [routerLink]="['/tracks', track.id]" [attr.aria-label]="'Voir ' + track.title"><app-sleeve [track]="track" /></a>
+            <app-cover-play [track]="track" />
+          </div>
+          <a [routerLink]="['/tracks', track.id]"><b>{{ track.title }}</b></a>
+          <small>{{ track.artist || track.ownerName }}</small>
+          <div class="actions">
+            <app-heart [track]="track" (changed)="reload()" />
+            @if (p.mine) {
+              <button
+                type="button"
+                class="link"
+                [disabled]="!isTop(track) && p.top.length >= topSize"
+                (click)="toggleTop(track)"
+              >
+                {{ isTop(track) ? 'Retirer de la une' : 'Mettre à la une' }}
+              </button>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="empty">Aucun favori pour l'instant.</li>
+      }
+    </ul>
+
+    <h2 class="section">Musiques publiées</h2>
+    <ul class="shelf">
+      @for (track of p.tracks; track track.id) {
+        <li>
+          <div class="art">
+            <a [routerLink]="['/tracks', track.id]" [attr.aria-label]="'Voir ' + track.title"><app-sleeve [track]="track" /></a>
+            <app-cover-play [track]="track" />
+          </div>
+          <a [routerLink]="['/tracks', track.id]"><b>{{ track.title }}</b></a>
+          <small>{{ track.artist || 'Artiste inconnu' }}</small>
+        </li>
+      } @empty {
+        <li class="empty">Rien de publié.</li>
+      }
+    </ul>
+    }
+  } @else if (!error()) {
+    <p aria-live="polite">Chargement du profil…</p>
   }
 </section>

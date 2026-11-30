@@ -1,0 +1,75 @@
+<section>
+  <div class="masthead">
+    <p class="kicker">Ce soir au club</p>
+    <h1>Découvrir</h1>
+    <p>Écoute ce que les autres ont posé sur la platine, note-le et laisse un mot.</p>
+  </div>
+
+  <div class="filters">
+    <div class="switch" role="group" aria-label="Quelles musiques">
+      <button type="button" [attr.aria-pressed]="scope() === 'public'" (click)="showScope('public')">Tout le monde</button>
+      <button type="button" [attr.aria-pressed]="scope() === 'shared'" (click)="showScope('shared')">Partagés avec moi</button>
+    </div>
+    <div class="switch" role="group" aria-label="Classement">
+      <button type="button" [attr.aria-pressed]="sort() === 'recent'" (click)="showSort('recent')">Nouveautés</button>
+      <button type="button" [attr.aria-pressed]="sort() === 'top'" (click)="showSort('top')">Les mieux notés</button>
+    </div>
+    <label class="search">Titre ou artiste<input type="search" [formControl]="search" placeholder="Ex. blue" /></label>
+  </div>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p aria-live="polite">Chargement…</p>
+  } @else {
+    <ul class="records">
+      @for (track of tracks(); track track.id) {
+        <li class="record" [class.playing]="player.current()?.id === track.id">
+          <div class="art">
+            <a class="record-sleeve" [routerLink]="['/tracks', track.id]" [attr.aria-label]="'Voir ' + track.title">
+              <app-sleeve [track]="track" />
+            </a>
+            <app-cover-play [track]="track" />
+          </div>
+          <h2><a [routerLink]="['/tracks', track.id]">{{ track.title }}</a></h2>
+          <p class="by">{{ track.artist || 'Artiste inconnu' }}</p>
+          <p class="owner">
+            @if (track.mine) {
+              Ta musique
+            } @else {
+              Postée par <a [routerLink]="['/users', track.ownerId]">{{ track.ownerName }}</a>
+            }
+          </p>
+          <div class="record-foot">
+            <span class="score">
+              <app-stars [value]="track.ratingAvg ?? 0" />
+              <small>{{ track.ratingCount ?? 0 }} {{ (track.ratingCount ?? 0) > 1 ? 'notes' : 'note' }}</small>
+            </span>
+            <app-heart [track]="track" />
+          </div>
+        </li>
+      } @empty {
+        <li class="empty">
+          @if (search.value) {
+            Rien ne correspond à cette recherche.
+          } @else if (scope() === 'shared') {
+            Aucun ami n'a encore partagé de musique avec toi.
+          } @else {
+            Aucune musique publique pour l'instant. Publie la première depuis « Mes musiques ».
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  <mat-paginator
+    [length]="total()"
+    [pageSize]="limit()"
+    [pageIndex]="page() - 1"
+    [pageSizeOptions]="[12, 20]"
+    (page)="onPage($event)"
+    aria-label="Pagination des musiques"
+  />
+</section>

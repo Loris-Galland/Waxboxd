@@ -2,10 +2,10 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../shared/services/auth.service';
-import { StudioSceneComponent } from '../../shared/components/studio-scene/studio-scene';
+import { TrumpetComponent } from '../../shared/components/trumpet/trumpet';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, StudioSceneComponent],
+  imports: [ReactiveFormsModule, RouterLink, TrumpetComponent],
   templateUrl: './register-page.html',
   styleUrl: './register-page.css',
 })

@@ -1,7 +1,6 @@
 <div class="auth-layout">
   <section class="card auth-card">
-    <p class="tag" aria-hidden="true">New!</p>
-    <p class="eyebrow">REJOINS LA STATION</p>
+    <p class="kicker">Rejoins le club</p>
     <h1>Créer un compte</h1>
     <form [formGroup]="form" (ngSubmit)="submit()">
       <label>
@@ -30,12 +29,8 @@
     <p><a routerLink="/login">Déjà inscrit ?</a></p>
   </section>
 
-  <div class="auth-scene scene-frame">
-    <!-- on viewport: the 3D scene chunk is loaded when this block is visible (prefetched when the browser is idle). -->
-    @defer (on viewport; prefetch on idle) {
-      <app-studio-scene screenText="Bienvenue au studio" />
-    } @placeholder {
-      <div class="scene-placeholder"></div>
-    }
+  <div class="auth-art">
+    <app-trumpet />
+    <p>Poste un disque, écoute ceux des autres.</p>
   </div>
 </div>

@@ -3,5 +3,8 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  bio?: string;
+  hasAvatar?: boolean;
+  profileVisibility?: 'public' | 'friends';
   createdAt: string;
 }

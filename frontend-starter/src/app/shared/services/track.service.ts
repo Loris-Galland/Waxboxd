@@ -26,6 +26,14 @@ export class TrackService {
     });
   }
 
+  /** Saves a studio rendering (WAV) as a new private track made from `id`. */
+  saveVersion(id: string, audio: Blob, title: string) {
+    const body = new FormData();
+    body.append('audio', audio, 'version.wav');
+    body.append('title', title);
+    return this.http.post<Track>(`/api/tracks/${id}/versions`, body);
+  }
+
   /** Detail for the studio page, with the waveform peaks. */
   get(id: string) {
     return this.http.get<TrackDetail>(`/api/tracks/${id}`);

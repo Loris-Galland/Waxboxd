@@ -2,37 +2,30 @@ import express from "express";
 import cors from "cors";
 import multer from "multer";
 import jwt from "jsonwebtoken";
-import fs from "node:fs";
 import fsPromises from "node:fs/promises";
 import path from "node:path";
-import crypto from "node:crypto";
 import mongoose from "mongoose";
 import { User } from "./models/User.js";
-import { Track } from "./models/Track.js";
+import { PUBLIC_TRACK_STAGES, Track, withPublicId } from "./models/Track.js";
 import {
   cleanText,
-  detectImageType,
-  lookupCover,
-  MAX_COVER_SIZE,
+  MAX_EMBEDDED_COVER_SIZE,
   parseFileName,
   readTags,
   saveCoverBuffer,
+  fixFileName,
 } from "./metadata.js";
 import { computeWaveform } from "./waveform.js";
-
-// Les fichiers audio restent sur le disque du serveur dans ce TP.
-// MongoDB ne conserve que leurs métadonnées : titre, nom, taille, etc.
-const UPLOADS = path.resolve("data/uploads");
-
-try {
-  // mkdirSync est utilisé au démarrage : l'application doit disposer de ce
-  // dossier avant de pouvoir accepter le premier upload.
-  fs.mkdirSync(UPLOADS, { recursive: true });
-  console.log(`[startup] Dossier des uploads prêt : ${UPLOADS}`);
-} catch (error) {
-  console.error("[startup] Impossible de créer le dossier des uploads", error);
-  throw error;
-}
+import { findReadableTrack } from "./access.js";
+import { containsFilter, pageParams } from "./query.js";
+import { removeUpload, storage, UPLOADS } from "./uploads.js";
+import { registerCoverRoutes } from "./covers.js";
+import { registerVersionRoutes } from "./versions.js";
+import { registerSocialRoutes } from "./social.js";
+import { registerProfileRoutes } from "./profile.js";
+import { Rating } from "./models/Rating.js";
+import { Comment } from "./models/Comment.js";
+import { Activity } from "./models/Activity.js";
 
 // Ce secret reste côté serveur. Il ne doit jamais être copié dans Angular.
 const SECRET = process.env.JWT_SECRET || "tp1-development-secret";
@@ -88,28 +81,6 @@ function auth(req, res, next) {
 }
 
 /*
- * Multer transforme une requête HTTP multipart/form-data en données exploitables
- * par Express et traite les fichiers envoyés par un formulaire HTML.
- * Documentation officielle : https://github.com/expressjs/multer
- *
- * diskStorage indique que Multer écrit directement le fichier sur disque.
- * Chaque callback doit appeler cb(error, value) : null signifie qu'il n'y a
- * pas d'erreur. Le nom aléatoire évite les collisions entre utilisateurs.
- */
-const storage = multer.diskStorage({
-  destination: (_request, _file, callback) => {
-    console.debug(`[multer] Destination sélectionnée : ${UPLOADS}`);
-    callback(null, UPLOADS);
-  },
-  filename: (_request, file, callback) => {
-    const filename =
-      crypto.randomUUID() + path.extname(file.originalname).toLowerCase();
-    console.log(`[multer] Nom de stockage généré pour ${file.originalname}`);
-    callback(null, filename);
-  },
-});
-
-/*
  * limits.fileSize protège le serveur contre les fichiers trop volumineux.
  * fileFilter est appelé avant l'enregistrement : accepter le fichier appelle
  * callback(null, true), le refuser transmet une vraie Error à Express.
@@ -129,51 +100,6 @@ const upload = multer({
     return callback(error);
   },
 });
-
-// Images de couverture : 2 Mo maximum, JPEG, PNG ou WebP uniquement.
-// Le SVG est volontairement exclu : il peut contenir du JavaScript.
-const allowedCovers = new Set(["image/jpeg", "image/png", "image/webp"]);
-
-const coverUpload = multer({
-  storage,
-  limits: { fileSize: MAX_COVER_SIZE },
-  fileFilter: (_request, file, callback) => {
-    if (allowedCovers.has(file.mimetype)) {
-      console.log(`[multer] Image acceptée : ${file.mimetype}`);
-      return callback(null, true);
-    }
-
-    const error = new Error("Format d'image non accepté");
-    console.error(`[multer] Image refusée : ${file.mimetype}`, error);
-    return callback(error);
-  },
-});
-
-/**
- * Le type MIME est déclaré par le client et peut être faux : on vérifie donc
- * les premiers octets du fichier (la « signature » de chaque format).
- */
-async function isRealImage(filePath, mimeType) {
-  const handle = await fsPromises.open(filePath, "r");
-  try {
-    const { buffer, bytesRead } = await handle.read(Buffer.alloc(12), 0, 12, 0);
-    // Même vérification que pour les pochettes lues dans les tags ID3 (voir metadata.js).
-    return detectImageType(buffer.subarray(0, bytesRead)) === mimeType;
-  } finally {
-    await handle.close();
-  }
-}
-
-/** Supprime un fichier du dossier uploads en journalisant un éventuel échec. */
-async function removeUpload(filename) {
-  const filePath = path.join(UPLOADS, filename);
-  try {
-    await fsPromises.unlink(filePath);
-    console.log(`[uploads] Fichier supprimé : ${filePath}`);
-  } catch (error) {
-    console.error(`[uploads] Impossible de supprimer ${filePath}`, error);
-  }
-}
 
 /**
  * Construit l'application Express sans ouvrir de port.
@@ -301,12 +227,22 @@ export function createApp() {
     }
   });
 
-  /** Modifie uniquement le nom de l'utilisateur connecté. */
+  /** Modifie le nom et la présentation de l'utilisateur connecté. */
   app.put("/api/users/me", auth, async (req, res, next) => {
     try {
       const user = await User.findByIdAndUpdate(
         req.auth.sub,
-        { $set: { name: req.body?.name } },
+        // bio est facultative : absente de la requête, elle reste telle quelle.
+        {
+          $set: {
+            name: req.body?.name,
+            ...(typeof req.body?.bio === "string" && { bio: req.body.bio }),
+            // Une valeur inconnue est refusée par l'enum du schéma (400).
+            ...(typeof req.body?.profileVisibility === "string" && {
+              profileVisibility: req.body.profileVisibility,
+            }),
+          },
+        },
         { new: true, runValidators: true },
       );
 
@@ -326,31 +262,20 @@ export function createApp() {
   /** Retourne une page des pistes appartenant exclusivement à l'utilisateur. */
   app.get("/api/tracks", auth, async (req, res, next) => {
     try {
-      const page = Math.max(1, Number(req.query.page) || 1);
-      const limit = Math.min(20, Math.max(1, Number(req.query.limit) || 5));
-      // Filtre optionnel par titre : uniquement une chaîne, 100 caractères maximum.
+      const { page, limit } = pageParams(req.query, 5, 20);
+      const title = containsFilter(req.query.q);
+      // Pour le journal seulement : la saisie telle qu'elle est arrivée.
       const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
 
       console.log(`[tracks] Lecture page=${page}, limit=${limit}, q=${JSON.stringify(q)}, user=${req.auth.sub}`);
 
       const match = { ownerId: new mongoose.Types.ObjectId(req.auth.sub) };
-      if (q) {
-        // Les caractères spéciaux sont échappés : la saisie est cherchée telle quelle,
-        // l'utilisateur ne peut pas injecter sa propre expression régulière.
-        const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        match.title = { $regex: escaped, $options: "i" };
-      }
+      if (title) match.title = title;
 
       // Pipeline d'agrégation : les pistes de l'utilisateur, les plus récentes d'abord,
       // sans les noms de fichiers sur le disque. Contrairement à find(), aggregate()
       // ne convertit pas l'id automatiquement, d'où le new mongoose.Types.ObjectId().
-      // hasCover est calculé comme dans toPublic() avant de masquer les champs de couverture.
-      const aggregate = Track.aggregate([
-        { $match: match },
-        { $sort: { createdAt: -1 } },
-        { $addFields: { hasCover: { $cond: [{ $ifNull: ["$coverType", false] }, true, false] } } },
-        { $project: { storedName: 0, coverName: 0, coverType: 0 } },
-      ]);
+      const aggregate = Track.aggregate([{ $match: match }, { $sort: { createdAt: -1 } }, ...PUBLIC_TRACK_STAGES]);
 
       // Le plugin fait le $skip/$limit et le comptage total à notre place.
       // customLabels garde les noms du contrat (items, total, pages) au lieu de
@@ -362,11 +287,7 @@ export function createApp() {
       });
 
       // L'identifiant MongoDB (_id) est converti en chaîne (id) pour le frontend.
-      const publicItems = result.items.map((track) => ({
-        ...track,
-        id: String(track._id),
-        _id: undefined,
-      }));
+      const publicItems = result.items.map(withPublicId);
 
       console.log(`[tracks] ${publicItems.length} piste(s) envoyée(s) sur ${result.total}`);
 
@@ -400,12 +321,14 @@ export function createApp() {
           return res.status(400).json({ message: "Fichier audio requis" });
         }
 
+        req.file.originalname = fixFileName(req.file.originalname);
+
         // Métadonnées : titre saisi > tag ID3 > nom du fichier ; artiste et album depuis les tags,
         // sinon depuis un nom de fichier du type « Artiste - Titre.mp3 ».
         const tags = await readTags(path.join(UPLOADS, req.file.filename));
         const fromName = parseFileName(req.file.originalname);
         // La pochette intégrée au fichier passe par les mêmes contrôles qu'une image envoyée.
-        cover = tags.picture ? await saveCoverBuffer(tags.picture, UPLOADS) : null;
+        cover = tags.picture ? await saveCoverBuffer(tags.picture, UPLOADS, MAX_EMBEDDED_COVER_SIZE) : null;
 
         // Comme les tags, une forme d'onde impossible à calculer ne fait pas échouer l'upload :
         // le studio affichera simplement qu'elle n'est pas disponible.
@@ -460,34 +383,45 @@ export function createApp() {
    */
   app.get("/api/tracks/:id", auth, async (req, res, next) => {
     try {
-      const track = await Track.findOne({
-        _id: req.params.id,
-        ownerId: req.auth.sub,
-      }).select("+peaks");
+      const track = await findReadableTrack(req.params.id, req.auth.sub, "+peaks");
 
       if (!track) {
         console.warn(`[tracks] Détail introuvable ou interdit : ${req.params.id}`);
-        return res.status(404).json({ message: "Piste inconnue" });
+        return res.status(404).json({ message: "Musique inconnue" });
       }
 
-      res.json({ ...track.toPublic(), peaks: track.peaks ?? [] });
+      const mine = String(track.ownerId) === req.auth.sub;
+      const [owner, rating, original] = await Promise.all([
+        User.findById(track.ownerId).select("name"),
+        mine ? null : Rating.findOne({ trackId: track._id, userId: req.auth.sub }),
+        // Le titre de l'originale n'est donné qu'à qui a le droit de l'écouter.
+        track.versionOf ? findReadableTrack(track.versionOf, req.auth.sub) : null,
+      ]);
+
+      res.json({
+        ...track.toPublic(),
+        peaks: track.peaks ?? [],
+        mine,
+        ownerName: owner?.name ?? "Compte supprimé",
+        ...(original && { original: { id: original.id, title: original.title } }),
+        myRating: rating?.value ?? null,
+        // La liste des amis avec qui c'est partagé ne regarde que le propriétaire.
+        ...(mine && { sharedWith: (track.sharedWith ?? []).map(String) }),
+      });
     } catch (error) {
       console.error("[tracks] Erreur de lecture du détail", error);
       next(error);
     }
   });
 
-  /** Envoie le contenu binaire d'une piste après vérification de sa propriété. */
+  /** Envoie le contenu binaire d'une piste à qui a le droit de la lire. */
   app.get("/api/tracks/:id/audio", auth, async (req, res, next) => {
     try {
-      const track = await Track.findOne({
-        _id: req.params.id,
-        ownerId: req.auth.sub,
-      }).select("+storedName");
+      const track = await findReadableTrack(req.params.id, req.auth.sub, "+storedName");
 
       if (!track) {
         console.warn(`[tracks] Audio introuvable ou interdit : ${req.params.id}`);
-        return res.status(404).json({ message: "Piste inconnue" });
+        return res.status(404).json({ message: "Musique inconnue" });
       }
 
       const audioPath = path.join(UPLOADS, track.storedName);
@@ -507,135 +441,8 @@ export function createApp() {
     }
   });
 
-  /**
-   * Ajoute ou remplace l'image de couverture d'une piste.
-   * Flux : JWT -> Multer (type et taille) -> vérification des octets -> propriétaire
-   * -> enregistrement du nouveau nom -> suppression de l'ancienne image.
-   * Si une étape échoue, l'image qui vient d'être écrite est supprimée.
-   */
-  app.put("/api/tracks/:id/cover", auth, coverUpload.single("cover"), async (req, res, next) => {
-    try {
-      if (!req.file) {
-        console.warn(`[covers] Envoi sans image par ${req.auth.sub}`);
-        return res.status(400).json({ message: "Image de couverture requise" });
-      }
-
-      if (!(await isRealImage(path.join(UPLOADS, req.file.filename), req.file.mimetype))) {
-        console.warn(`[covers] Contenu qui ne correspond pas à ${req.file.mimetype}`);
-        await removeUpload(req.file.filename);
-        return res.status(400).json({ message: "Le fichier n'est pas une image valide" });
-      }
-
-      const track = await Track.findOne({
-        _id: req.params.id,
-        ownerId: req.auth.sub,
-      }).select("+coverName");
-
-      if (!track) {
-        console.warn(`[covers] Piste introuvable ou interdite : ${req.params.id}`);
-        await removeUpload(req.file.filename);
-        return res.status(404).json({ message: "Piste inconnue" });
-      }
-
-      const previousCover = track.coverName;
-      track.coverName = req.file.filename;
-      track.coverType = req.file.mimetype;
-      track.coverSource = "upload";
-      await track.save();
-      console.log(`[covers] Couverture enregistrée pour ${track.id}`);
-
-      if (previousCover) await removeUpload(previousCover);
-      res.json(track.toPublic());
-    } catch (error) {
-      console.error("[covers] Erreur d'enregistrement de la couverture", error);
-      if (req.file) await removeUpload(req.file.filename);
-      next(error);
-    }
-  });
-
-  /**
-   * Cherche une pochette sur le Web (MusicBrainz + Cover Art Archive) et l'enregistre.
-   * Corps JSON facultatif { artist, title } pour corriger la recherche ; sinon les
-   * métadonnées de la piste sont utilisées. L'artiste corrigé est gardé sur la piste.
-   */
-  app.post("/api/tracks/:id/cover/lookup", auth, async (req, res, next) => {
-    let saved = null;
-    try {
-      const track = await Track.findOne({
-        _id: req.params.id,
-        ownerId: req.auth.sub,
-      }).select("+coverName");
-
-      if (!track) {
-        console.warn(`[covers] Recherche sur une piste introuvable ou interdite : ${req.params.id}`);
-        return res.status(404).json({ message: "Piste inconnue" });
-      }
-
-      const artist = cleanText(req.body?.artist) || track.artist;
-      const title = cleanText(req.body?.title) || track.title;
-      if (!artist || !title) {
-        return res.status(400).json({ message: "Artiste et titre requis pour chercher une pochette" });
-      }
-
-      let found;
-      try {
-        found = await lookupCover(artist, title);
-      } catch (error) {
-        // Service externe en panne ou trop lent : ce n'est pas une erreur du client.
-        console.error("[covers] Service de pochettes indisponible", error);
-        return res.status(502).json({ message: "Le service de pochettes ne répond pas, réessayez plus tard" });
-      }
-      if (!found) {
-        return res.status(404).json({ message: `Aucune pochette trouvée pour « ${title} » de ${artist}` });
-      }
-
-      saved = await saveCoverBuffer(found.buffer, UPLOADS);
-      if (!saved) return res.status(502).json({ message: "La pochette reçue n'est pas une image valide" });
-
-      const previousCover = track.coverName;
-      Object.assign(track, saved, { coverSource: "web", artist });
-      await track.save();
-      saved = null;
-      if (previousCover) await removeUpload(previousCover);
-
-      console.log(`[covers] Pochette Web enregistrée pour ${track.id}`);
-      res.json(track.toPublic());
-    } catch (error) {
-      console.error("[covers] Erreur de recherche de pochette", error);
-      if (saved) await removeUpload(saved.coverName);
-      next(error);
-    }
-  });
-
-  /** Envoie l'image de couverture, uniquement à son propriétaire. */
-  app.get("/api/tracks/:id/cover", auth, async (req, res, next) => {
-    try {
-      const track = await Track.findOne({
-        _id: req.params.id,
-        ownerId: req.auth.sub,
-      }).select("+coverName");
-
-      if (!track?.coverName) {
-        console.warn(`[covers] Couverture introuvable ou interdite : ${req.params.id}`);
-        return res.status(404).json({ message: "Couverture inconnue" });
-      }
-
-      res.type(track.coverType);
-      // Empêche le navigateur de deviner un autre type que celui annoncé.
-      res.set("X-Content-Type-Options", "nosniff");
-      res.sendFile(path.join(UPLOADS, track.coverName), (error) => {
-        if (error) {
-          console.error(`[covers] Erreur d'envoi de la couverture ${track.id}`, error);
-          if (!res.headersSent) next(error);
-          return;
-        }
-        console.log(`[covers] Couverture envoyée : ${track.id}`);
-      });
-    } catch (error) {
-      console.error("[covers] Erreur de lecture de la couverture", error);
-      next(error);
-    }
-  });
+  registerCoverRoutes(app, auth);
+  registerVersionRoutes(app, auth);
 
   /** Supprime la métadonnée et les fichiers physiques correspondants (audio et couverture). */
   app.delete("/api/tracks/:id", auth, async (req, res, next) => {
@@ -647,8 +454,18 @@ export function createApp() {
 
       if (!track) {
         console.warn(`[tracks] Suppression impossible : ${req.params.id}`);
-        return res.status(404).json({ message: "Piste inconnue" });
+        return res.status(404).json({ message: "Musique inconnue" });
       }
+
+      // Notes, commentaires et activités de la piste partent avec elle.
+      await Promise.all(
+        [Rating, Comment, Activity].map((model) => model.deleteMany({ trackId: track._id })),
+      );
+
+      await User.updateMany(
+        { favorites: track._id },
+        { $pull: { favorites: track._id, topTracks: track._id } },
+      );
 
       // Une erreur de suppression de la couverture est journalisée par removeUpload().
       if (track.coverName) await removeUpload(track.coverName);
@@ -673,9 +490,12 @@ export function createApp() {
     }
   });
 
+  registerSocialRoutes(app, auth);
+  registerProfileRoutes(app, auth);
+
   /** Gestionnaire central des erreurs connues de l'application. */
   app.use((error, _req, res, next) => {
-    console.error("[error] Erreur reçue par le gestionnaire central", error);
+    console.error(`[error] ${_req.method} ${_req.originalUrl}`, error);
 
     if (
       error instanceof multer.MulterError ||

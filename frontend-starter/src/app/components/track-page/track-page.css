@@ -1,0 +1,36 @@
+:host { display: block; }
+
+.hero { display: grid; grid-template-columns: minmax(250px, 390px) 1fr; gap: 1.8rem; align-items: end; margin: 0.8rem 0 1.5rem; }
+/* La pochette occupe 72 % de la largeur, le reste est la place du disque quand il sort. */
+.turntable { position: relative; }
+.turntable app-sleeve { position: relative; width: 72%; box-shadow: 4px 0 18px #0006; }
+.turntable app-vinyl { position: absolute; top: 3%; left: 2%; width: 68%; transition: left 0.6s ease; }
+.turntable.out app-vinyl { left: 32%; }
+.notes { min-width: 0; }
+.notes h1 { overflow-wrap: anywhere; }
+.by { margin: 0 0 0.8rem; color: var(--muted); font-size: 1.15rem; }
+.average { display: flex; align-items: center; gap: 0.7rem; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+
+.listen { padding: 1rem; background: var(--surface); border-radius: 10px; }
+.time { margin: 0.6rem 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr); gap: 2.5rem; margin-top: 2rem; }
+aside { align-self: start; padding: 1.2rem; background: var(--surface); border-radius: 10px; }
+
+.comments { margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.comments li { padding: 0.8rem 0; border-top: 1px solid var(--line-color); }
+.who { margin: 0 0 0.3rem; }
+.who time { margin-left: 0.5rem; color: var(--muted); font-size: 0.8rem; }
+.text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.empty { color: var(--muted); font-family: var(--font-serif); font-style: italic; }
+
+.my-rating:not(:first-child) { margin-top: 1.5rem; }
+.shares { margin: 0; padding: 0; list-style: none; }
+.shares label { display: flex; align-items: center; gap: 0.6rem; margin: 0.4rem 0; font-size: 1rem; font-weight: 400; }
+.shares input { width: 1.1rem; }
+
+@media (max-width: 760px) {
+  .hero, .columns { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; }
+  .turntable { max-width: 390px; }
+}

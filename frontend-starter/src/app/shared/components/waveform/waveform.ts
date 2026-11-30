@@ -50,7 +50,7 @@ export function ratioAt(x: number, width: number): number {
     @if (peaks().length) {
       <canvas #canvas aria-hidden="true"></canvas>
     } @else {
-      <p class="empty">Forme d'onde indisponible pour cette piste.</p>
+      <p class="empty">Forme d'onde indisponible pour cette musique.</p>
     }
   `,
   styles: `
@@ -58,13 +58,14 @@ export function ratioAt(x: number, width: number): number {
       position: relative;
       display: block;
       height: 110px;
-      background: #1d1d1d;
-      border: 2px solid var(--white);
+      background: var(--ink);
+      border: 1px solid var(--line-color);
+      border-radius: 6px;
       border-radius: 4px;
       overflow: hidden;
       cursor: pointer;
     }
-    :host(:focus-visible) { outline: 3px solid var(--magenta); outline-offset: 3px; }
+    :host(:focus-visible) { outline: 3px solid var(--orange); outline-offset: 3px; }
     canvas { display: block; width: 100%; height: 100%; }
     .empty { margin: 0; display: grid; place-items: center; height: 100%; color: #b5b5b5; font-weight: 700; }
   `,
@@ -86,7 +87,7 @@ export class WaveformComponent {
   readonly progress = input(0);
   /** Length in seconds, used for the keyboard and the screen reader text. */
   readonly duration = input(0);
-  readonly label = input('la piste');
+  readonly label = input('la musique');
   /** Asked position, from 0 to 1. The parent moves the audio element. */
   readonly seek = output<number>();
 
@@ -153,7 +154,7 @@ export class WaveformComponent {
 
     // CSS variables of the site, read once per draw: the canvas stays in the art direction.
     const styles = getComputedStyle(this.host.nativeElement);
-    const played = styles.getPropertyValue('--yellow').trim() || '#ffe600';
+    const played = styles.getPropertyValue('--mustard').trim() || '#e3b23c';
     const head = width * progress;
     const middle = height / 2;
 

@@ -2,10 +2,10 @@ import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../shared/services/auth.service';
-import { StudioSceneComponent } from '../../shared/components/studio-scene/studio-scene';
+import { TrumpetComponent } from '../../shared/components/trumpet/trumpet';
 
 @Component({
-  imports: [ReactiveFormsModule, RouterLink, StudioSceneComponent],
+  imports: [ReactiveFormsModule, RouterLink, TrumpetComponent],
   templateUrl: './login-page.html',
   styleUrl: './login-page.css',
 })
@@ -30,7 +30,7 @@ export class LoginPageComponent {
     this.auth.login(values.email, values.password).subscribe({
       next: () => {
         console.debug('[LoginPage] Connexion réussie');
-        void this.router.navigateByUrl('/tracks');
+        void this.router.navigateByUrl('/discover');
       },
       error: (error: { error?: { message?: string } }) => {
         console.error('[LoginPage] Échec de connexion', error);

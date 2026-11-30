@@ -1,0 +1,20 @@
+:host { display: block; }
+
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; margin: 1rem 0 1.5rem; }
+.search { flex: 1 1 220px; margin: 0; }
+
+.records { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.record { display: flex; flex-direction: column; min-width: 0; padding: 0.9rem; background: var(--surface); border-radius: 10px; transition: background-color 0.15s; }
+.record:hover { background: var(--surface-2); }
+.record.playing { box-shadow: inset 0 -3px 0 var(--gold); }
+.record .art { margin-bottom: 0.7rem; }
+.record-sleeve { display: block; }
+.record h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+.record h2 a { text-decoration: none; }
+.by, .owner { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.88rem; }
+.owner { margin-bottom: 0.6rem; font-size: 0.8rem; }
+.owner a { color: var(--muted); }
+.record-foot { display: flex; align-items: center; justify-content: space-between; gap: 0.3rem; margin-top: auto; }
+.score { display: grid; gap: 0.1rem; margin-right: auto; }
+.score small { color: var(--muted); }
+.empty { grid-column: 1 / -1; padding: 3rem 1rem; text-align: center; font-family: var(--font-serif); font-style: italic; color: var(--muted); }

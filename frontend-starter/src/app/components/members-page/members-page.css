@@ -1,0 +1,10 @@
+:host { display: block; }
+
+.search { max-width: 420px; margin: 1rem 0 1.5rem; }
+.members { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.members a { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; height: 100%; padding: 1.2rem 0.8rem; text-align: center; text-decoration: none; background: var(--surface); border-radius: 10px; }
+.members a:hover { background: var(--surface-2); }
+.members app-avatar { width: 6rem; height: 6rem; }
+.members b { max-width: 100%; overflow-wrap: anywhere; }
+.members small { color: var(--muted); }
+.empty { grid-column: 1 / -1; padding: 2.5rem 1rem; text-align: center; font-family: var(--font-serif); font-style: italic; color: var(--muted); }

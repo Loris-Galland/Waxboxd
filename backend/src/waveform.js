@@ -71,6 +71,28 @@ function decode(filePath) {
   });
 }
 
+/**
+ * Convertit un WAV en MP3 à 192 kbit/s. `-f wav` impose le format en entrée : un fichier
+ * envoyé par un client ne peut pas se faire passer pour une liste de lecture ou une adresse.
+ */
+export function convertToMp3(input, output) {
+  return new Promise((resolve, reject) => {
+    const ffmpeg = spawn(ffmpegPath, ["-v", "error", "-y", "-f", "wav", "-i", input, "-b:a", "192k", "-f", "mp3", output]);
+    let stderr = "";
+    const timer = setTimeout(() => ffmpeg.kill("SIGKILL"), TIMEOUT_MS * 4);
+    ffmpeg.stderr.on("data", (chunk) => (stderr += chunk));
+    ffmpeg.on("error", (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
+    ffmpeg.on("close", (code) => {
+      clearTimeout(timer);
+      if (code === 0) return resolve();
+      reject(new Error(`ffmpeg a échoué (${code}) : ${stderr.trim()}`));
+    });
+  });
+}
+
 /** Calcule les pics et la durée (en secondes) d'un fichier audio. */
 export async function computeWaveform(filePath, count = PEAK_COUNT) {
   const samples = await decode(filePath);

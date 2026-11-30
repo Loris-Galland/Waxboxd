@@ -2,56 +2,26 @@
 .studio-page, .rack { display: grid; gap: 1.4rem; }
 .back { justify-self: start; }
 
-/* Titre façon logo, comme sur la maquette. */
-.track-head { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; }
-.track-head h1 { margin: 0; }
-.artist { margin: 0.2rem 0 0; font-family: var(--font-tag); font-size: 1.3rem; }
-.on-air {
-  margin-left: auto;
-  padding: 0.2rem 0.6rem;
+.track-head { display: flex; align-items: flex-end; gap: 1.2rem; flex-wrap: wrap; border-bottom: 1px solid var(--line-color); }
+.track-head h1 { margin: 0; overflow-wrap: anywhere; }
+.artist { margin: 0.2rem 0 0.6rem; font-family: var(--font-serif); font-style: italic; font-size: 1.2rem; }
+.on-air, .mood-badge {
+  padding: 0.2rem 0.7rem;
   font-family: var(--font-display);
-  font-size: 0.8rem;
-  color: var(--white);
-  background: var(--danger);
-  border: var(--line);
-  transform: rotate(3deg);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--orange);
 }
 
-/* Transport : bandeau noir comme le lecteur de la bibliothèque. */
-.transport {
-  padding: 1rem;
-  color: var(--white);
-  background: var(--ink);
-  border-radius: var(--radius);
-  box-shadow: 6px 6px 0 var(--magenta);
-}
+/* Transport : bandeau bleu nuit. */
+.transport { padding: 1rem; color: var(--cream); background: var(--ink); border-radius: 10px; }
 .controls { display: flex; align-items: center; gap: 0.9rem; margin-top: 0.9rem; flex-wrap: wrap; }
-.play {
-  display: grid;
-  place-items: center;
-  width: 3.2rem;
-  height: 3.2rem;
-  padding: 0;
-  font-family: var(--font-body);
-  font-size: 1.2rem;
-  border-color: var(--white);
-  border-radius: 50%;
-  box-shadow: 3px 3px 0 var(--magenta);
-  transform: none;
-}
-.play:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--magenta); }
-.play:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--magenta); }
+.play { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; padding: 0; font-family: var(--font-body); font-size: 1.2rem; border-radius: 50%; }
 .time { font: 700 1rem ui-monospace, Consolas, monospace; }
 
-/* Panneaux blancs à contour noir, comme les cards de la bibliothèque. */
-.panel {
-  padding: 1rem 1.1rem;
-  background: var(--white);
-  border: var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-.panel h2 { font-size: 1.05rem; }
+.panel { padding: 1rem 1.1rem; background: var(--surface); border-radius: 10px; }
+.panel h2 { font-size: 1.2rem; }
 
 /* Niveaux | Spectre | Sortie */
 .levels { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.4rem; }
@@ -62,37 +32,26 @@
 .eq-head button { padding: 0.45rem 0.8rem; font-size: 0.75rem; }
 .eq { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.4rem; justify-items: center; }
 
-/* Pedalboard : fond de planche rayée, pédales colorées légèrement penchées. */
-.board {
-  padding: 1.1rem;
-  background: repeating-linear-gradient(90deg, #2a2a2a 0 6px, #222222 6px 12px);
-  border: var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-.board h2 { color: var(--white); background: linear-gradient(transparent 55%, var(--magenta) 55% 92%, transparent 92%); }
+/* Pedalboard : estrade bleu nuit, pédales en aplats. */
+.board { padding: 1.1rem; color: var(--cream); background: var(--ink); border-radius: 10px; }
 .pedals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
 .pedal {
   display: grid;
+  color: var(--ink);
   justify-items: center;
   align-content: start;
   gap: 0.7rem;
   padding: 0.9rem 0.6rem 1.1rem;
-  border: var(--line);
   border-radius: 10px;
-  box-shadow: 5px 5px 0 #000000;
   transition: filter 0.2s;
 }
-.pedal:nth-child(odd) { transform: rotate(-1deg); }
-.pedal:nth-child(even) { transform: rotate(1deg); }
-.pedal h3 { margin: 0; font-size: 1.05rem; text-transform: uppercase; }
+.pedal h3 { margin: 0; font-size: 1.3rem; }
 .pedal-knobs { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; }
-.pedal.yellow { background: var(--yellow); }
-.pedal.magenta { background: var(--magenta); }
-.pedal.cyan { background: var(--cyan); }
-.pedal.lime { background: var(--lime); }
-/* Pédale coupée : couleurs ternies, comme sur la maquette. */
-.pedal.off { filter: saturate(0.5); }
+.pedal.yellow { background: var(--mustard); }
+.pedal.magenta { background: var(--orange); }
+.pedal.cyan { background: var(--blue); }
+.pedal.lime { background: var(--teal); }
+.pedal.off { filter: saturate(0.4); }
 
 @media (max-width: 820px) {
   .levels { grid-template-columns: 1fr; }
@@ -100,4 +59,72 @@
   .knobs { justify-content: center; }
   .pedals { grid-template-columns: repeat(2, 1fr); }
   .eq { gap: 0.1rem; }
+  .export { margin-left: 0; }
+}
+
+.bass-knob { --knob-color: var(--orange); }
+.badges { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0 0 0.6rem auto; }
+.mood-badge { background: var(--blue); }
+.mood-badge[data-mood='groove'] { background: var(--teal); }
+.mood-badge[data-mood='funk'] { background: var(--orange); }
+.mood-badge[data-mood='hard'] { background: var(--mustard); }
+
+.export { margin-left: auto; }
+.save-version { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.9rem; margin-top: 0.9rem; }
+.save-version label { flex: 1 1 240px; margin: 0; }
+.export-status { margin: 0.7rem 0 0; font-weight: 700; color: var(--teal); }
+.export-status.error { color: var(--orange); }
+
+.visuals app-oscilloscope { display: block; height: 160px; }
+
+/* ===== La page bouge avec la musique =====
+   MoodMotionDirective pose data-mood (l'ambiance) et --pulse (1 sur chaque attaque, puis 0).
+   On utilise translate / scale / rotate, des propriétés séparées de transform :
+   elles s'ajoutent à l'inclinaison des pédales au lieu de l'écraser. */
+.studio-page { --pulse: 0; }
+.pedal, .panel, .transport, .track-head h1, app-knob { transition: translate 0.08s linear, scale 0.08s linear, rotate 0.08s linear; }
+
+/* Calme : tout respire lentement, sans suivre les coups. */
+.studio-page[data-mood='calm'] .pedal { animation: breathe 6s ease-in-out infinite; }
+.studio-page[data-mood='calm'] .pedal:nth-child(even) { animation-delay: -3s; }
+.studio-page[data-mood='calm'] .track-head h1 { animation: float 8s ease-in-out infinite; }
+
+/* Groove : les pédales hochent la tête sur le temps, le titre se balance. */
+.studio-page[data-mood='groove'] .pedal { translate: 0 calc(var(--pulse) * -6px); }
+.studio-page[data-mood='groove'] .track-head h1 { animation: sway 2.4s ease-in-out infinite; }
+.studio-page[data-mood='groove'] .levels app-knob { rotate: calc(var(--pulse) * -4deg); }
+
+/* Funk : ça rebondit fort, chaque pédale à son rythme, les knobs se tortillent. */
+.studio-page[data-mood='funk'] .pedal { translate: 0 calc(var(--pulse) * -14px); scale: calc(1 + var(--pulse) * 0.04); }
+.studio-page[data-mood='funk'] .pedal:nth-child(even) { translate: 0 calc(var(--pulse) * -6px); rotate: calc(var(--pulse) * 3deg); }
+.studio-page[data-mood='funk'] .track-head h1 { scale: calc(1 + var(--pulse) * 0.05); rotate: calc(var(--pulse) * -2deg); }
+.studio-page[data-mood='funk'] .levels app-knob { rotate: calc(var(--pulse) * 10deg); }
+
+/* Hard : tout tremble sur les coups, les ombres grossissent. */
+.studio-page[data-mood='hard'] .pedal,
+.studio-page[data-mood='hard'] .panel,
+.studio-page[data-mood='hard'] .transport { animation: shake 0.11s steps(2) infinite; }
+.studio-page[data-mood='hard'] .track-head h1 { scale: calc(1 + var(--pulse) * 0.07); }
+
+@keyframes breathe { 50% { scale: 1.025; translate: 0 -3px; } }
+@keyframes float { 50% { translate: 0 -6px; rotate: 1deg; } }
+@keyframes sway { 25% { rotate: -1.5deg; } 75% { rotate: 1.5deg; } }
+/* L'amplitude suit --pulse : immobile entre deux coups, secoué sur chaque attaque. */
+@keyframes shake {
+  0% { translate: calc(var(--pulse) * -3px) calc(var(--pulse) * 2px); }
+  100% { translate: calc(var(--pulse) * 3px) calc(var(--pulse) * -2px); }
+}
+
+/* Mouvements réduits demandés par le système : la page reste immobile, le badge suffit. */
+@media (prefers-reduced-motion: reduce) {
+  .studio-page[data-mood] .pedal,
+  .studio-page[data-mood] .panel,
+  .studio-page[data-mood] .transport,
+  .studio-page[data-mood] .track-head h1,
+  .studio-page[data-mood] app-knob {
+    animation: none;
+    translate: none;
+    scale: none;
+    rotate: none;
+  }
 }

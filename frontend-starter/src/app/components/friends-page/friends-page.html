@@ -1,0 +1,90 @@
+<section>
+  <div class="masthead">
+    <p class="kicker">La formation</p>
+    <h1>Amis</h1>
+    <p>Invite des gens avec leur email. Tu pourras leur partager des musiques privées.</p>
+  </div>
+
+  <form class="invite" (submit)="$event.preventDefault(); invite()">
+    <label>Email d'un ami<input type="email" [formControl]="email" placeholder="miles@example.com" /></label>
+    <button type="submit" [disabled]="email.invalid || sending()">{{ sending() ? 'Envoi…' : 'Inviter' }}</button>
+  </form>
+  @if (message()) {
+    <p class="success" role="status">{{ message() }}</p>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+
+  <div class="columns">
+    <div>
+      @if (lists().incoming.length) {
+        <h2>Invitations reçues</h2>
+        <ul class="people">
+          @for (link of lists().incoming; track link.id) {
+            <li>
+              <b>{{ link.name }}</b>
+              <span class="actions">
+                <button type="button" (click)="accept(link)" [attr.aria-label]="'Accepter ' + link.name">Accepter</button>
+                <button type="button" class="ghost" (click)="remove(link)" [attr.aria-label]="'Refuser ' + link.name">Refuser</button>
+              </span>
+            </li>
+          }
+        </ul>
+      }
+
+      <h2>Mes amis</h2>
+      <ul class="people">
+        @for (link of lists().friends; track link.id) {
+          <li>
+            <a [routerLink]="['/users', link.userId]">{{ link.name }}</a>
+            <span class="actions">
+              @if (confirming() === link.id) {
+                <button type="button" (click)="remove(link)">Confirmer le retrait</button>
+                <button type="button" class="ghost" (click)="confirming.set(null)">Annuler</button>
+              } @else {
+                <button type="button" class="ghost" (click)="confirming.set(link.id)" [attr.aria-label]="'Retirer ' + link.name">Retirer</button>
+              }
+            </span>
+          </li>
+        } @empty {
+          <li class="empty">Pas encore d'ami.</li>
+        }
+      </ul>
+
+      @if (lists().outgoing.length) {
+        <h2>En attente</h2>
+        <ul class="people">
+          @for (link of lists().outgoing; track link.id) {
+            <li>
+              <b>{{ link.name }}</b>
+              <button type="button" class="ghost" (click)="remove(link)" [attr.aria-label]="'Annuler l\'invitation à ' + link.name">Annuler</button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <div>
+      <h2>Ce qu'ils ont fait</h2>
+      <ol class="feed">
+        @for (item of feed(); track item.id) {
+          <li>
+            <p>
+              <b>{{ item.actorName }}</b>
+              @switch (item.type) {
+                @case ('publish') { a publié }
+                @case ('rate') { a mis {{ item.value }} sur 5 à }
+                @case ('comment') { a commenté }
+              }
+              <a [routerLink]="['/tracks', item.trackId]">{{ item.trackTitle }}</a>
+            </p>
+            <time>{{ item.date | date: 'dd/MM/yyyy HH:mm' }}</time>
+          </li>
+        } @empty {
+          <li class="empty">Rien pour le moment.</li>
+        }
+      </ol>
+    </div>
+  </div>
+</section>

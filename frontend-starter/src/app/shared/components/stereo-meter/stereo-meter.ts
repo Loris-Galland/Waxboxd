@@ -53,9 +53,9 @@ export function segmentZone(index: number, segments = SEGMENTS): 'safe' | 'hot' 
     .meter { display: grid; justify-items: center; gap: 0.3rem; font-weight: 800; }
     .bar { display: flex; flex-direction: column-reverse; gap: 3px; padding: 4px; background: var(--ink); border-radius: 4px; }
     i { display: block; width: 26px; height: 8px; background: #333; }
-    i.lit.safe, i.peak.safe { background: var(--lime); }
-    i.lit.hot, i.peak.hot { background: var(--yellow); }
-    i.lit.clip, i.peak.clip { background: var(--magenta); }
+    i.lit.safe, i.peak.safe { background: var(--teal); }
+    i.lit.hot, i.peak.hot { background: var(--mustard); }
+    i.lit.clip, i.peak.clip { background: var(--orange); }
   `,
 })
 export class StereoMeterComponent {

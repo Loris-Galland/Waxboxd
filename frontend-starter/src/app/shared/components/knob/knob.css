@@ -13,9 +13,9 @@
   width: var(--knob-size, 70px);
   height: var(--knob-size, 70px);
   border-radius: 50%;
-  background: var(--knob-color, var(--yellow));
+  background: var(--knob-color, var(--mustard));
   border: var(--line);
-  box-shadow: 3px 3px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--edge);
   cursor: ns-resize;
   touch-action: none;
 }
@@ -32,14 +32,14 @@
   transform-origin: 50% 117%;
   transform: rotate(var(--angle, 0deg));
 }
-.dial:focus-visible { outline: 3px solid var(--magenta); outline-offset: 3px; }
+.dial:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
 .dial[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
 
 .name { font-size: 0.8rem; }
 output { font: 700 0.8rem ui-monospace, Consolas, monospace; text-transform: none; }
 
 /* Petite version noire pour les pédales. */
-:host(.size-sm) { --knob-size: 42px; --knob-color: var(--ink); --knob-needle: var(--white); gap: 0.2rem; }
-:host(.size-sm) .dial { border-color: var(--white); box-shadow: none; }
+:host(.size-sm) { --knob-size: 42px; --knob-color: var(--ink); --knob-needle: var(--cream); gap: 0.2rem; }
+:host(.size-sm) .dial { border-color: var(--cream); box-shadow: none; }
 :host(.size-sm) .name { font-size: 0.68rem; }
 :host(.size-sm) output { font-size: 0.68rem; }

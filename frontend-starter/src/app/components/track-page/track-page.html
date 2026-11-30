@@ -1,0 +1,129 @@
+<section>
+  <a class="back" routerLink="/discover">← Découvrir</a>
+
+  @if (loading()) {
+    <p aria-live="polite">Chargement de la musique…</p>
+  } @else if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  } @else if (track(); as track) {
+    <div class="hero">
+      <!-- The record slides out of its sleeve when this track is in the player. -->
+      <div class="turntable" [class.out]="isCurrent()">
+        <app-vinyl [spinning]="isCurrent() && player.playing()" [track]="track" />
+        <app-sleeve [track]="track" />
+      </div>
+      <div class="notes">
+        <p class="kicker">
+          @if (track.mine) {
+            Ta musique
+          } @else {
+            Postée par <a [routerLink]="['/users', track.ownerId]">{{ track.ownerName }}</a>
+          }
+        </p>
+        <h1>{{ track.title }}</h1>
+        <p class="by">{{ track.artist || 'Artiste inconnu' }}@if (track.album) {, {{ track.album }}}</p>
+        @if (track.original; as original) {
+          <p>Version de <a [routerLink]="['/tracks', original.id]">{{ original.title }}</a></p>
+        } @else if (track.versionOf) {
+          <p>Version retravaillée dans le studio</p>
+        }
+        <p class="average">
+          <app-stars [value]="track.ratingAvg ?? 0" />
+          @if (track.ratingCount) {
+            <span>{{ track.ratingAvg | number: '1.0-1' : 'fr' }} sur 5 ({{ track.ratingCount }})</span>
+          } @else {
+            <span>Pas encore notée</span>
+          }
+        </p>
+        <div class="hero-actions">
+          <button type="button" (click)="player.play(track)" [disabled]="player.loadingId() === track.id">
+            {{ isCurrent() && player.playing() ? '❚❚ Pause' : '▶ Écouter' }}
+          </button>
+          <a class="button-link ghost" [routerLink]="['/studio', track.id]">Ouvrir dans le studio</a>
+          <app-download-button [track]="track" />
+          <app-heart [track]="track" />
+        </div>
+      </div>
+    </div>
+
+    <section class="listen" aria-label="Écoute">
+      <app-waveform
+        [peaks]="track.peaks"
+        [progress]="progress()"
+        [duration]="track.duration ?? 0"
+        [label]="track.title"
+        (seek)="seek($event)"
+      />
+      <p class="time">{{ formatTime(currentTime()) }} / {{ formatTime(track.duration ?? 0) }}</p>
+    </section>
+
+    @if (actionError()) {
+      <p class="error" role="alert">{{ actionError() }}</p>
+    }
+
+    <div class="columns">
+      <section aria-labelledby="comments-title">
+        <h2 id="comments-title">Commentaires</h2>
+        <form (submit)="$event.preventDefault(); send()">
+          <label>
+            Ton avis
+            <textarea [formControl]="comment" rows="3" maxlength="500" placeholder="Ce solo à la deuxième minute…"></textarea>
+          </label>
+          <button type="submit" [disabled]="!comment.value.trim() || sending()">
+            {{ sending() ? 'Envoi…' : 'Publier' }}
+          </button>
+        </form>
+        <ul class="comments">
+          @for (item of comments(); track item.id) {
+            <li>
+              <p class="who"><b>{{ item.authorName }}</b> <time>{{ item.createdAt | date: 'dd/MM/yyyy HH:mm' }}</time></p>
+              <p class="text">{{ item.text }}</p>
+              @if (item.canDelete) {
+                <button type="button" class="link" (click)="removeComment(item)">Supprimer</button>
+              }
+            </li>
+          } @empty {
+            <li class="empty">Personne n'a encore rien dit.</li>
+          }
+        </ul>
+      </section>
+
+      <aside>
+        @if (track.mine) {
+          <h2>Qui peut l'écouter</h2>
+          <div class="switch" role="group" aria-label="Visibilité">
+            <button type="button" [attr.aria-pressed]="track.visibility !== 'public'" [disabled]="saving()" (click)="setVisibility('private')">Privée</button>
+            <button type="button" [attr.aria-pressed]="track.visibility === 'public'" [disabled]="saving()" (click)="setVisibility('public')">Publique</button>
+          </div>
+          @if (track.visibility === 'public') {
+            <p class="status">Tous les inscrits peuvent l'écouter, la noter et la commenter.</p>
+          } @else {
+            <p class="status">Visible seulement par toi et les amis cochés ci-dessous.</p>
+            <ul class="shares">
+              @for (friend of friends(); track friend.userId) {
+                <li>
+                  <label>
+                    <input
+                      type="checkbox"
+                      [checked]="track.sharedWith?.includes(friend.userId)"
+                      [disabled]="saving()"
+                      (change)="toggleShare(friend, $event)"
+                    />
+                    {{ friend.name }}
+                  </label>
+                </li>
+              } @empty {
+                <li><a routerLink="/friends">Ajoute des amis</a> pour partager en privé.</li>
+              }
+            </ul>
+          }
+        }
+        <h2 class="my-rating">Ta note</h2>
+        <app-stars [value]="track.myRating ?? 0" [editable]="true" [busy]="rating()" (rate)="rate($event)" />
+        <p class="status">
+          {{ track.myRating ? "Clique sur la même étoile pour l'enlever." : 'Clique sur une étoile.' }}
+        </p>
+      </aside>
+    </div>
+  }
+</section>
