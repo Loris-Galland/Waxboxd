@@ -107,6 +107,7 @@ Les tests se lancent avec `npm test` dans chacun des deux dossiers.
 
 | Document | Contenu |
 |---|---|
+| [REPORT.md](REPORT.md) | Fonctionnalités, choix techniques, tests et limites |
 | [API_CONTRACT.md](API_CONTRACT.md) | Routes HTTP du serveur |
 | [SUJET_TP4.md](SUJET_TP4.md) | Sujet du TP |
 
