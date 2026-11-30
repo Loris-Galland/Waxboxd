@@ -10,9 +10,9 @@ En arrivant sur le site, on se connecte ou on crée un compte.
 
 ## Démonstration
 
-La vidéo n'est pas encore tournée. Le texte ci-dessous réserve sa place.
+Une vidéo de 3 minutes 36 fait le tour du site, du premier clic au studio. Elle est [sur YouTube](https://youtu.be/ZG7pYUPJsBI).
 
-> Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+[![Vidéo de démonstration de Waxboxd](https://img.youtube.com/vi/ZG7pYUPJsBI/maxresdefault.jpg)](https://youtu.be/ZG7pYUPJsBI)
 
 ## Fonctionnalités
 
@@ -38,7 +38,8 @@ La vidéo n'est pas encore tournée. Le texte ci-dessous réserve sa place.
 - Les formats acceptés sont MP3, WAV, OGG et M4A, jusqu'à 25 Mo.
 - Une musique reste privée tant qu'on ne la publie pas.
 - On peut la noter et la commenter au moment de l'envoi.
-- La pochette vient du fichier, d'une image qu'on choisit ou d'une recherche en ligne. Sans image, le site en dessine une propre à la musique.
+- La pochette vient du fichier ou d'une image qu'on choisit. Sans image, le site en dessine une propre à la musique.
+- Si le fichier n'a pas de pochette, le serveur la cherche en ligne à partir de l'artiste et du titre, sur [MusicBrainz](https://musicbrainz.org) puis sur le [Cover Art Archive](https://coverartarchive.org). Une case permet de refuser cette recherche à l'import, et un bouton la relance plus tard avec un artiste ou un titre corrigé.
 - La liste de ses musiques s'affiche en lignes ou en grille.
 
 ![Page Mes musiques en affichage liste](docs/screenshots/mes-musiques.jpg)
