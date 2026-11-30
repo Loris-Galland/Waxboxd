@@ -393,7 +393,8 @@ export function createApp() {
       const mine = String(track.ownerId) === req.auth.sub;
       const [owner, rating, original] = await Promise.all([
         User.findById(track.ownerId).select("name"),
-        mine ? null : Rating.findOne({ trackId: track._id, userId: req.auth.sub }),
+        // Le propriétaire peut aussi noter sa musique, sa note est donc cherchée comme les autres.
+        Rating.findOne({ trackId: track._id, userId: req.auth.sub }),
         // Le titre de l'originale n'est donné qu'à qui a le droit de l'écouter.
         track.versionOf ? findReadableTrack(track.versionOf, req.auth.sub) : null,
       ]);

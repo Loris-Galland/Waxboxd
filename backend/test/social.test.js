@@ -11,6 +11,7 @@ import { Friendship, pairKey } from "../src/models/Friendship.js";
 import { Rating } from "../src/models/Rating.js";
 import { Comment } from "../src/models/Comment.js";
 import { Activity } from "../src/models/Activity.js";
+import { User } from "../src/models/User.js";
 
 const id = () => new mongoose.Types.ObjectId().toString();
 const OWNER = id();
@@ -94,6 +95,15 @@ test("je peux noter ma propre musique en la postant", async () => {
   const r = await call("PUT", `/api/tracks/${id()}/rating`, OWNER, { value: 5 });
   assert.equal(r.status, 200);
   assert.equal(write.mock.callCount(), 1);
+});
+
+test("le détail de ma propre musique renvoie la note que je lui ai mise", async () => {
+  findsTrack(track());
+  mock.method(User, "findById", () => ({ select: async () => ({ name: "Lou" }) }));
+  mock.method(Rating, "findOne", async () => ({ value: 5 }));
+  const r = await call("GET", `/api/tracks/${id()}`, OWNER);
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).myRating, 5);
 });
 
 test("noter un morceau public renvoie la nouvelle moyenne", async () => {

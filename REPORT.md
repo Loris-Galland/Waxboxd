@@ -70,13 +70,13 @@ J'ai travaillé avec un assistant IA (Claude Code).
 - La forme d'onde est calculée par ffmpeg au moment de l'import.
 - Les couleurs et les polices sont des variables CSS dans `frontend-starter/src/styles.css`.
 
-En ajoutant le partage, j'ai corrigé un défaut où la liste de mes morceaux renvoyait aussi les données de forme d'onde, alors que le contrat disait le contraire.
+En ajoutant le partage, j'ai corrigé un défaut où la liste de mes morceaux renvoyait aussi les données de forme d'onde, alors que le contrat disait le contraire. En filmant la vidéo de démonstration, j'ai aussi vu que la page d'une musique n'affichait jamais la note que le propriétaire lui avait mise. Le serveur ne cherchait pas sa note, une règle restée de l'époque où on ne pouvait pas noter ses propres morceaux. C'est corrigé et couvert par un test.
 
 ## Les tests
 
 | Partie | Tests réussis |
 |---|---|
-| Backend (`node --test`) | 58 sur 58 |
+| Backend (`node --test`) | 59 sur 59 |
 | Frontend (Vitest) | 138 sur 138 |
 
 Couverture du backend mesurée avec `node --test --experimental-test-coverage`.
@@ -91,14 +91,14 @@ Couverture du backend mesurée avec `node --test --experimental-test-coverage`.
 | `profile.js` | 97 % | 88 % |
 | `covers.js` | 49 % | 60 % |
 | `versions.js` | 91 % | 73 % |
-| `app.js` | 52 % | 34 % |
-| Total | 74 % | 75 % |
+| `app.js` | 54 % | 48 % |
+| Total | 75 % | 77 % |
 
 La couverture du frontend n'a pas été mesurée.
 
 **Ce que les tests ne vérifient pas**
 
-Les tests des routes de partage remplacent les modèles MongoDB par des faux. Ils vérifient les règles d'accès et de validation, mais pas les vraies requêtes, notamment celle de la page Découvrir. Les pages ont aussi été regardées dans un navigateur avec une fausse API. J'ai ensuite essayé sur la vraie base, avec des comptes de démonstration, les amis, le partage et son arrêt, le fil d'activité, les pochettes et l'enregistrement d'une version. Il me reste à refaire un parcours complet à la main.
+Les tests des routes de partage remplacent les modèles MongoDB par des faux. Ils vérifient les règles d'accès et de validation, mais pas les vraies requêtes, notamment celle de la page Découvrir. Les pages ont aussi été regardées dans un navigateur avec une fausse API. J'ai ensuite essayé sur la vraie base, avec des comptes de démonstration, les amis, le partage et son arrêt, le fil d'activité, les pochettes et l'enregistrement d'une version. La vidéo de démonstration a ensuite été filmée sur la vraie base avec le compte de démonstration. Elle passe par la connexion, la recherche, l'écoute, la note, le commentaire, les favoris, l'import, le partage privé, les profils, les amis et le studio.
 
 ## Les limites
 
@@ -111,8 +111,3 @@ Les tests des routes de partage remplacent les modèles MongoDB par des faux. Il
 - Toute personne qui peut écouter un morceau peut aussi le télécharger, le propriétaire ne peut pas l'empêcher.
 - Rien ne vérifie les droits d'auteur des morceaux publiés.
 - Il n'y a pas de modération des commentaires au-delà de la suppression.
-
-## Ce qui reste à faire
-
-- Le parcours complet avec la vraie base.
-- La vidéo de démonstration.
