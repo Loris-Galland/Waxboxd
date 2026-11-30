@@ -82,6 +82,36 @@ Le site existe en thème sombre et en thème clair, et s'adapte au téléphone.
 | Données | MongoDB Atlas avec Mongoose 9, fichiers sur le disque du serveur |
 | Tests | `node --test` côté serveur, Vitest côté interface |
 
+## Arborescence
+
+Seuls les fichiers et dossiers principaux sont listés. Les routes du serveur sont décrites dans [API_CONTRACT.md](API_CONTRACT.md).
+
+```
+backend/
+  src/
+    server.js       démarrage et connexion à MongoDB
+    app.js          comptes, connexion, import et lecture des musiques
+    access.js       qui a le droit d'écouter une musique
+    uploads.js      stockage des fichiers envoyés avec Multer
+    social.js       Découvrir, notes, commentaires, amis, fil d'activité
+    profile.js      membres, profils, favoris, 4 disques à la une, photos
+    metadata.js     lecture des tags et recherche de pochette sur MusicBrainz
+    covers.js       pochettes envoyées ou trouvées en ligne
+    waveform.js     forme d'onde calculée par ffmpeg à l'import
+    versions.js     versions du studio, converties en MP3 par le serveur
+    models/         schémas Mongoose (User, Track, Rating, Comment, Friendship, Activity)
+  test/             tests node --test
+
+frontend-starter/src/app/
+  components/       une page par dossier (Découvrir, Mes musiques, studio, profil, amis…)
+  shared/
+    components/     éléments réutilisés (lecteur, vinyle, pochette, étoiles, boutons du studio…)
+    services/       appels à l'API, lecteur global, moteur audio, thème
+    audio/          chaîne d'effets, export WAV, détection d'ambiance
+    guards/         pages réservées aux membres connectés
+    interceptors/   jeton de connexion ajouté aux requêtes, gestion des erreurs
+```
+
 ## Lancer le projet
 
 Il faut Node.js et une base MongoDB Atlas.
