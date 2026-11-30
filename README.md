@@ -110,24 +110,3 @@ Les tests se lancent avec `npm test` dans chacun des deux dossiers.
 | [REPORT.md](REPORT.md) | Fonctionnalités, choix techniques, tests et limites |
 | [API_CONTRACT.md](API_CONTRACT.md) | Routes HTTP du serveur |
 | [SUJET_TP4.md](SUJET_TP4.md) | Sujet du TP |
-
-## Crédits des captures
-
-Les musiques sont de Kevin MacLeod ([incompetech.com](https://incompetech.com)), sous licence [Creative Commons BY 4.0](https://creativecommons.org/licenses/by/4.0/), comme les pochettes qui portent son nom.
-
-Les autres images viennent de Wikimedia Commons. Chaque lien mène à la page du fichier, qui détaille sa licence. Elles sont recadrées à l'affichage.
-
-| Image | Auteur | Licence |
-|---|---|---|
-| [Photo de profil de Mathys](https://commons.wikimedia.org/wiki/File:Dog_chillin%27_with_red_sunglasses_(3545177630).jpg) | Rollan Budi | CC BY-SA 2.0 |
-| [Rollin at 5](https://commons.wikimedia.org/wiki/File:Kuala_Lumpur_highway_dusk_01.jpg) | Aumars | CC BY-SA 4.0 |
-| [Faster Does It](https://commons.wikimedia.org/wiki/File:Night_road_in_long_exposure_%28Unsplash%29.jpg) | Osman Rana | CC0 |
-| [George Street Shuffle](https://commons.wikimedia.org/wiki/File:St_Charles_Avenue_up_from_Canal_Street_New_Orleans_at_night,_November_2008_05.jpg) | Infrogmation of New Orleans | CC BY-SA 4.0 |
-| [Local Forecast](https://commons.wikimedia.org/wiki/File:Sunlight_and_stormy_sky_over_the_mountains_and_paddy_fields_in_Vang_Vieng,_Laos.jpg) | Basile Morin | CC BY-SA 4.0 |
-| [Deadly Roulette](https://commons.wikimedia.org/wiki/File:Roulette_casino.JPG) | Oniff | CC BY-SA 4.0 |
-| [Airport Lounge](https://commons.wikimedia.org/wiki/File:An_airport_apron_at_sunset.jpg) | Olympian Xeus | CC BY-SA 4.0 |
-| [Cool Vibes](https://commons.wikimedia.org/wiki/File:King_Zephyr_Alto_Saxophone_%28c.1946%29.jpg) | woodleywonderworks | CC BY 2.0 |
-| [Club Diver](https://commons.wikimedia.org/wiki/File:Cannonball_Jellyfish_Cabbagehead_Jellyfish_Stomolophus_Meleagris_New_England_Aquarium_Boston_Massachusetts.jpg) | EgorovaSvetlana | CC BY-SA 4.0 |
-| [Pixelland](https://commons.wikimedia.org/wiki/File:Marble_Madness_arcade_cabinet.jpg) | Halcyanide | CC BY-SA 4.0 |
-| [Newer Wave](https://commons.wikimedia.org/wiki/File:Breaking_waves,_S%C3%A8te_cf03.jpg) | Christian Ferrer | CC BY 4.0 |
-| [Voxel Revolution](https://commons.wikimedia.org/wiki/File:N%C3%BCrnberg_%E2%80%94_2013-09-06_und_07_%E2%80%94Mattes_%2848%29.JPG) | Mattes | CC BY 2.0 de |
